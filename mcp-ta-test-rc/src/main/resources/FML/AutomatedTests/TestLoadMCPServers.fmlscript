@@ -1,0 +1,15 @@
+// Offline: loads MCP server descriptions and a VirtualModel using the MCP model slot, without starting any server.
+// The scenarios that talk to live servers (npx, Python, API keys) are in FML/LiveServerTests, run by the task liveServerTest.
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/TestEditionActions.fml"];
+assert vm != null;
+
+minimal = load -r ["http://www.openflexo.org/test/mcp/MCP/minimal-server.mcp"];
+assert minimal != null;
+assert minimal.name == "minimal-server";
+assert minimal.command == "echo";
+
+filesystem = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert filesystem != null;
+assert filesystem.command == "npx";
+assert filesystem.tools.size > 0;

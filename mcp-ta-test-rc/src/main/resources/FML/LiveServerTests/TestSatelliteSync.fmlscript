@@ -1,0 +1,22 @@
+service ResourceCenterService add_temp_rc;
+
+
+
+csvDoc = load -r ["http://www.openflexo.org/test/mcp/CSV/satellites.csv"];
+ assert csvDoc != null;
+
+owlOnt = load -r ["http://www.openflexo.org/satellite"];
+ assert owlOnt != null;
+
+ claudeServer = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-server.mcp"];
+assert claudeServer != null;
+
+syncVM = load -r ["http://www.openflexo.org/test/mcp/FML/SatelliteSynchronizer.fml"];
+assert syncVM != null;
+
+ syncer = new SatelliteSynchronizer(csvDoc.resource,owlOnt.resource,claudeServer.resource) with (name="satelliteSyncer");
+assert syncer != null;
+
+
+syncer.phase1_TestBasicLoading();
+syncer.phase2_BasicSync();

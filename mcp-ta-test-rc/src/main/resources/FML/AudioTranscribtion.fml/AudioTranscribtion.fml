@@ -1,0 +1,42 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+
+@URI("http://www.openflexo.org/test/mcp/FML/AudioTranscribtion.fml")
+public model AudioTranscribtion {
+
+    public MCPServer audioServer with MCPModelSlot();
+        public MCPServer filesystemServer with MCPModelSlot();
+
+    create(required Resource<MCPServer> audioResource, required Resource<MCPServer> fsResource) {
+        connect audioServer using parameters.audioResource;
+        connect filesystemServer using parameters.fsResource;
+    }
+    public void startServer() {
+            audioServer.start();
+            log "Audio server: " + audioServer.started;
+                filesystemServer.start();
+                log "Filesystem server: " + filesystemServer.started;
+
+        }
+
+ public void testListTools( ) {
+        List tools = audioServer.getToolNames();
+        log "Tools : " + tools;
+    }
+     public void previewStream(String transPath){
+           String result = audioServer.callToolWithArgs("listen_for_speech", "duration_seconds", "10");
+           String extractAudio = audioServer.extractTextFromResult(result);
+            log  "Transcription: " + extractAudio;
+            filesystemServer.callToolWithTwoArgs(
+                                "write_file",
+                                "path", parameters.transPath,
+                                "content", extractAudio
+                            );
+            log "Transcription written to: " + parameters.transPath;
+
+    }
+
+
+    }

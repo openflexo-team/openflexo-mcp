@@ -1,0 +1,41 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/SecondSenario.fml"];
+assert vm != null;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+claudeResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-server.mcp"];
+assert claudeResource != null;
+
+
+checker = new  SecondSenario(fsResource.resource, claudeResource.resource) with (name="checker");
+
+
+checker.startServers();
+
+checker.validateRequirements(
+"path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py"
+);
+
+
+
+
+
+
+
+checker.shutdown();
+
+//checker.checkAndPropagateChanges(
+//        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+//        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+//        "T001"
+//);
+// checker.checkAndPropagateChangesSimplified(
+//     cataloguePath: cataloguePath,
+//     architecturePath: architecturePath,
+//     componentId: componentId
+// );

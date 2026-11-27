@@ -1,0 +1,11 @@
+﻿{
+  "name": "single-tool-server",
+  "command": "sh",
+  "args": [],
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Echo command tool"
+    }
+  ]
+}

@@ -9,6 +9,10 @@ import org.openflexo.connie.DataBinding;
 import org.openflexo.foundation.fml.annotations.FML;
 import org.openflexo.foundation.fml.annotations.FMLAttribute;
 import org.openflexo.foundation.fml.editionaction.TechnologySpecificActionDefiningReceiver;
+import org.openflexo.foundation.fml.rt.error.FMLEvaluation;
+import org.openflexo.foundation.fml.rt.error.FMLExecutionException;
+import org.openflexo.foundation.fml.rt.error.FMLNullReferenceError;
+import org.openflexo.foundation.fml.rt.error.FMLTechnologyError;
 import org.openflexo.foundation.fml.rt.RunTimeEvaluationContext;
 import org.openflexo.mcp.client.MCPClient;
 import org.openflexo.mcp.model.Tool;
@@ -56,65 +60,42 @@ public interface SelectMCPTool
         }
 
         @Override
-        public MCPTool execute(RunTimeEvaluationContext evaluationContext) {
+        public MCPTool execute(RunTimeEvaluationContext evaluationContext) throws FMLExecutionException {
+            MCPServer server = getReceiver(evaluationContext);
+            if (server == null) {
+                throw new FMLNullReferenceError("Cannot select a tool of a null MCP server");
+            }
+            String toolName = FMLEvaluation.evaluate(getToolName(), evaluationContext, this);
+            if (toolName == null || toolName.isEmpty()) {
+                throw new FMLNullReferenceError("Selecting an MCP tool requires its name");
+            }
+
+            List<Tool> tools;
             try {
-                 MCPServer server = getReceiver(evaluationContext);
-                if (server == null) {
-                    logger.warning("Server is null");
-                    return null;
-                }
-
-                 String toolName = getToolName() != null ? getToolName().getBindingValue(evaluationContext) : null;
-                if (toolName == null || toolName.isEmpty()) {
-                    logger.warning("Tool name is null or empty");
-                    return null;
-                }
-
-                 if (!server.isStarted()) {
-                    if (logger.isLoggable(Level.INFO)) {
-                        logger.info("Server not connected, connecting...");
-                    }
+                if (!server.isStarted()) {
                     server.start();
                 }
-
                 MCPClient client = server.getClient();
                 if (client == null) {
-                    logger.warning("Client is null after connection");
-                    return null;
+                    throw new FMLTechnologyError("No client for the MCP server " + server.getName() + " after its connection");
                 }
-
-                 List<Tool> tools = client.listTools();
-                if (logger.isLoggable(Level.INFO)) {
-                    logger.info("Found " + tools.size() + " tools on server");
-                }
-
-                 for (Tool tool : tools) {
-                    if (tool.getName().equals(toolName)) {
-                        if (logger.isLoggable(Level.INFO)) {
-                            logger.info("Found tool: " + toolName);
-                        }
-
-
-                        MCPModelFactory factory = getMCPModelFactory(server);
-                        MCPTool mcpTool = factory.makeMCPTool(tool.getName(), tool.getDescription());
-                        mcpTool.setServer(server);
-
-                         server.addToTools(mcpTool);
-
-                        return mcpTool;
-                    }
-                }
-
-                logger.warning("Tool not found: " + toolName);
-                return null;
-
+                tools = client.listTools();
+            } catch (FMLExecutionException e) {
+                throw e;
             } catch (Exception e) {
-                if (logger.isLoggable(Level.SEVERE)) {
-                    logger.severe("Error selecting tool: " + e.getMessage());
-                }
-                e.printStackTrace();
-                return null;
+                throw new FMLTechnologyError("Cannot list the tools of the MCP server " + server.getName() + ": " + e.getMessage(), e);
             }
+
+            for (Tool tool : tools) {
+                if (tool.getName().equals(toolName)) {
+                    MCPModelFactory factory = getMCPModelFactory(server);
+                    MCPTool mcpTool = factory.makeMCPTool(tool.getName(), tool.getDescription());
+                    mcpTool.setServer(server);
+                    server.addToTools(mcpTool);
+                    return mcpTool;
+                }
+            }
+            throw new FMLTechnologyError("The MCP server " + server.getName() + " has no tool " + toolName);
         }
 
 

@@ -1,17 +1,30 @@
 dependencies {
     implementation project(':mcp-ta')
-     implementation 'com.google.code.gson:gson:2.10.1'
-    implementation("org.openflexo:flexo-foundation:2.0.0-SNAPSHOT")
-
     implementation flexoFoundation()
+    implementation gson()
 
     implementation testUtils()
     implementation flexoFoundationTest()
 
-     testImplementation flexoFoundation()
-    testImplementation flexoFoundationTest()
+    // testing dep
     testImplementation fmlCli()
     testImplementation fmlCliTest()
+    // AutomatedTests federate MCP servers with CSV and OWL data
+    testImplementation csvConnector()
+    testImplementation owlConnector()
 
-     testRuntimeOnly project(':mcp-ta-test-rc')
+    // Test resource center
+    testRuntimeOnly project(':mcp-ta-test-rc')
+}
+
+// The tests that start real MCP servers (npx, Python, API keys) are not part of the test task: run them by hand
+def liveServerTests = ['**/LiveServerTests*', '**/TestScript*', '**/integration/TestMCPEndToEnd*']
+test {
+    exclude liveServerTests
+}
+tasks.register('liveServerTest', Test) {
+    description = 'Runs the tests that need live MCP servers (npx, Python, API keys)'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include liveServerTests
 }

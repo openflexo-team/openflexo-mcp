@@ -1,0 +1,19 @@
+{
+  "name": "filesystem-server",
+  "command": "npx",
+  "args": ["-y", "@modelcontextprotocol/server-filesystem", "path to your filesystem server root directory, e.g., C:/Users/.../mcp-filesystem-root"],
+  "tools": [
+    {
+      "name": "read_file",
+      "description": "Read the complete contents of a file from the file system"
+    },
+    {
+      "name": "write_file",
+      "description": "Create a new file or overwrite an existing file"
+    },
+    {
+      "name": "list_directory",
+      "description": "List directory contents with [FILE] and [DIR] prefixes"
+    }
+  ]
+}

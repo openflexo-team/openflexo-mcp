@@ -1,13 +1,16 @@
 # OpenFlexo MCP Technology Adapter
 
-[![OpenFlexo](https://img.shields.io/badge/OpenFlexo-2.99-blue.svg)](https://www.openflexo.org)
+[![OpenFlexo](https://img.shields.io/badge/OpenFlexo-3.0-blue.svg)](https://www.openflexo.org)
 [![MCP](https://img.shields.io/badge/MCP-2024--11--05-green.svg)](https://modelcontextprotocol.io)
-[![Java](https://img.shields.io/badge/Java-8+-orange.svg)](https://openjdk.org)
+[![Java](https://img.shields.io/badge/Java-17+-orange.svg)](https://openjdk.org)
 
 A technology adapter that brings the **Model Context Protocol (MCP)** into the [OpenFlexo](https://www.openflexo.org) model federation framework. It enables FML (Flexo Modeling Language) virtual models to connect to MCP servers, invoke tools, access resources, and orchestrate external AI services — all from within the OpenFlexo platform.
 
+**Status:** POC <!-- Active · Frozen · POC · Deprecated · Retired: same as TA-CATALOG.md of openflexo-technology-adapters -->
+
 ---
- ## Why This Exists
+
+## Why This Exists
 
 OpenFlexo excels at federating heterogeneous models across technological spaces. MCP, introduced by Anthropic, provides a standardized protocol for connecting AI models to external tools and data sources. This adapter bridges the two: FML scripts can now orchestrate calls to any MCP-compliant server (filesystem access, web search, AI inference, databases, etc.) through OpenFlexo's model federation layer.
 
@@ -17,9 +20,9 @@ This means you can write a single FML model that reads files via MCP filesystem 
 
 ## Prerequisites
 
-- **Java 8+** (builds target Java 8 for OpenFlexo 2.99 compatibility)
-- **Gradle 7.0+** (wrapper included)
-- **OpenFlexo 2.99+**
+- **Java 17+**
+- **Gradle 9** (wrapper included)
+- **OpenFlexo 3.0** (the `2.99` branch keeps the version for OpenFlexo 2.99, Java 8)
 
 ---
 
@@ -246,8 +249,15 @@ Both transports implement the `MCPTransport` interface and can be swapped transp
 
 ---
 
-## Known Issues
+## Known defects and backlog
 
+- Known defects: [KNOWN_DEFECTS.md](KNOWN_DEFECTS.md) (`MCP-D-<n>`).
+- Features, evolutions and user requests: [BACKLOG.md](BACKLOG.md) (`MCP-F-<n>`).
+- Issues: https://github.com/openflexo-team/openflexo-mcp/issues
+
+From `openflexo-dev`, the tests run with
+`./gradlew --continue :openflexo-mcp:mcp-ta-test:cleanTest :openflexo-mcp:mcp-ta-test:test`; most of them need live MCP servers
+(`npx`, Python) and are skipped without them. Read the `Results:` line, not the exit status.
 
 ---
 
@@ -283,4 +293,10 @@ Both transports implement the `MCPTransport` interface and can be swapped transp
 ## Contact
 
 - **Maintainer:** Mouad Hayaoui (enmanokatana)
-- **Issues:** [GitHub Issues](https://github.com/enmanokatana/openflexo-mcp/issues)
+- **Issues:** [GitHub Issues](https://github.com/openflexo-team/openflexo-mcp/issues)
+
+---
+
+## License
+
+Dual-licensed under the EUPL (1.1 or later) and the GNU GPL (3 or later); [LICENSE](LICENSE) holds the text of the GPL.

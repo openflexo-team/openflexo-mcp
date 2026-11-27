@@ -1,0 +1,37 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+
+@URI("http://www.openflexo.org/test/mcp/FML/CodeReviewer.fml")
+public model CodeReviewer {
+
+    public MCPServer filesystemSlot with MCPModelSlot();
+    public MCPServer claudeSlot with MCPModelSlot();
+
+    create(required Resource<MCPServer> fsResource, required Resource<MCPServer> aiResource) {
+        connect filesystemSlot using parameters.fsResource;
+        connect claudeSlot using parameters.aiResource;
+    }
+
+    public void startServers() {
+        filesystemSlot.start();
+        log "Filesystem server connected: " + filesystemSlot.started;
+        claudeSlot.start();
+        log "Claude server connected: " + claudeSlot.started;
+    }
+
+    public void reviewFile(String filePath, String outputPath) {
+        String code = filesystemSlot.callToolWithArgs("read_file", parameters.filePath);
+        log "File read successfully";
+        String prompt = "Please review this code and give feedback on quality, potential bugs, and improvements:\n\n" + code;
+        String rawReview = claudeSlot.callToolWithNamedArg("ask_claude", "prompt", prompt);
+        String review = claudeSlot.extractTextFromResult(rawReview);
+
+        log "Review received: " + review;
+        log "Review received, writing to file...";
+        filesystemSlot.callToolWithTwoArgs("write_file", "path", parameters.outputPath, "content", review);
+        log "Done! Review written to: " + parameters.outputPath;
+    }
+
+}

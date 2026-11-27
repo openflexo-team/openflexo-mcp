@@ -1,0 +1,8 @@
+{
+  "name": "gemini-server",
+  "command": "node",
+  "args": ["path/to/gemini-server.js"],
+  "env": {
+    "GEMENI_API_KEY": "<api_key>"
+  }
+}

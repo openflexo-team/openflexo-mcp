@@ -1,0 +1,528 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+import java.lang.Integer;
+import java.lang.Boolean;
+import java.lang.Double;
+
+
+ 
+@URI("http://www.openflexo.org/test/mcp/FML/HandMeasurementProfessional.fml")
+public model HandMeasurementProfessional {
+   
+    public MCPServer handMeasurementServer with MCPModelSlot();
+    
+    // System state
+    String currentSessionId = null;
+    boolean isCalibrated = false;
+    boolean guiRunning = false;
+    String currentMode = "idle";
+    
+    // Gesture tracking
+    int totalGesturesDetected = 0;
+    String lastGesture = null;
+    
+    // Statistics
+    int totalMeasurements = 0;
+    double averageDistance = 0.0;
+    
+
+    
+    event GestureDetected {
+        String gesture;
+        String timestamp;
+        
+        create(String gest, String ts) {
+            gesture = parameters.gest;
+            timestamp = parameters.ts;
+        }
+    }
+    
+    event MeasurementAnalyzed {
+        double distance;
+        String trend;
+        
+        create(double dist, String tr) {
+            distance = parameters.dist;
+            trend = parameters.tr;
+        }
+    }
+    
+    event SystemStateChanged {
+        String oldState;
+        String newState;
+        
+        create(String old, String newS) {
+            oldState = parameters.old;
+            newState = parameters.newS;
+        }
+    }
+    
+
+    
+    public concept MeasurementRecord {
+        double distancePixels;
+        double distanceCm;
+        String timestamp;
+        String sessionId;
+        
+        create(double px, double cm, String ts, String sid) {
+            distancePixels = parameters.px;
+            distanceCm = parameters.cm;
+            timestamp = parameters.ts;
+            sessionId = parameters.sid;
+        }
+        
+        public String getInfo() {
+            return "Measurement: " + distanceCm + " cm at " + timestamp;
+        }
+    }
+    
+    MeasurementRecord[0,*] measurements with ConceptInstance(virtualModelInstance=this);
+    
+
+    
+    create(required Resource<MCPServer> serverResource) {
+        connect handMeasurementServer using parameters.serverResource;
+    }
+    
+ 
+    
+    public void startSystem() {
+         log "Hand Measurement Sys";
+          
+        handMeasurementServer.start();
+        
+        String oldMode = currentMode;
+        currentMode = "active";
+        fire new SystemStateChanged(oldMode, "active");
+        
+        log " System started";
+        this.initializeCamera();
+    }
+    
+    public void stopSystem() {
+        log "Stopping professional system...";
+        
+        this.stopGUISession();
+        
+        String oldMode = currentMode;
+        currentMode = "stopped";
+        fire new SystemStateChanged(oldMode, "stopped");
+        
+        handMeasurementServer.disconnect();
+        log " System stopped";
+    }
+    
+    public void initializeCamera() {
+        log "Initializing camera system...";
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("camera_id", 0);
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "initialize_system", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+    }
+    
+    public void getSystemStatus() {
+        log "------------------------------------------------";
+        log "COMPREHENSIVE SYSTEM STATUS";
+        log "------------------------------------------------";
+        
+        Map<String,Object> args = new HashMap<>();
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "system_status", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+        
+        log "FML State:";
+        log "  Current Mode: " + currentMode;
+        log "  Total Gestures: " + totalGesturesDetected;
+        log "  Total Measurements: " + totalMeasurements;
+        log "  Average Distance: " + averageDistance + " cm";
+    }
+    
+     // GUI Session Management
+    public void startGUISession() {
+        log " Starting   GUI ";
+
+        Map<String,Object> args = new HashMap<>();
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "start_gui_session", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+        guiRunning = true;
+        
+        log "Controls:";
+        log "  S - Toggle skeleton visualization";
+        log "  G - Toggle graph panel";
+        log "  ESC - Close GUI";
+    }
+    
+    public void stopGUISession() {
+        if (guiRunning == true) {
+            log "Stopping GUI session...";
+            
+            Map<String,Object> args = new HashMap<>();
+            String result = handMeasurementServer.callToolsWithArgsObject(
+                "stop_gui_session", args
+            );
+            
+            String response = handMeasurementServer.extractTextFromResult(result);
+            log response;
+            guiRunning = false;
+        }
+    }
+    
+    public boolean checkGUIRunning() {
+        Map<String,Object> args = new HashMap<>();
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "check_gui_running", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        
+        // For simplicity we return guiRunning state later we should parse JSON response
+
+        return guiRunning;
+    }
+    
+     // Event Polling
+
+    public void pollAndHandleGUIEvents() {
+        Map<String,Object> args = new HashMap<>();
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "poll_gui_events", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        
+        if (response.contains("gesture_detected")) {
+            log "-GUI Event: Gesture detected!";
+            this.handleGestureFromGUI();
+        }
+        
+        if (response.contains("toggle_skeleton")) {
+            log "-GUI Event: Skeleton toggled";
+        }
+        
+        if (response.contains("toggle_graph")) {
+            log "-GUI Event: Graph toggled";
+        }
+        
+        if (response.contains("gui_closed")) {
+            log "-GUI Event: User closed GUI";
+            guiRunning = false;
+        }
+    }
+    
+    public void handleGestureFromGUI() {
+        totalGesturesDetected = totalGesturesDetected + 1;
+        fire new GestureDetected("from_gui", "now");
+        log "  -> Gesture count: " + totalGesturesDetected;
+    }
+    
+     // Session Management
+     
+    public void createSession(String sessionId) {
+        log "Creating session: " + parameters.sessionId;
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("session_id", parameters.sessionId);
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "create_session", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+        
+        currentSessionId = parameters.sessionId;
+    }
+    
+    public void getSessionInfo(String sessionId) {
+        log "------------------------------------------------";
+        log "SESSION INFO: " + parameters.sessionId;
+        log "------------------------------------------------";
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("session_id", parameters.sessionId);
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "get_session_info", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+    }
+    
+    public void getSessionStats(String sessionId) {
+        log "------------------------------------------------";
+        log "STATISTICAL ANALYSIS: " + parameters.sessionId;
+        log "------------------------------------------------";
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("session_id", parameters.sessionId);
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "get_session_stats", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+    }
+    
+       
+    public void measure(String finger1, String finger2, String unit) {
+        log " Measuring: " + parameters.finger1 + " <-> " + parameters.finger2;
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("finger1", parameters.finger1);
+        args.put("finger2", parameters.finger2);
+        args.put("unit", parameters.unit);
+        args.put("save_to_session", true);
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "measure_distance", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+        
+         totalMeasurements = totalMeasurements + 1;
+        
+         fire new MeasurementAnalyzed(0.0, "unknown");
+    }
+    
+    public void measureAndAnalyze(String finger1, String finger2) {
+        this.measure(parameters.finger1, parameters.finger2, "cm");
+        
+         log "  -> Analyzing trends...";
+        this.getMeasurementTrends();
+    }
+    
+    public void getMeasurementTrends() {
+        Map<String,Object> args = new HashMap<>();
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "get_measurement_trends", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log "  Trend Analysis: " + response;
+    }
+    
+ 
+    
+    public void calibrate(double knownDistanceCm) {
+         log "CALIBRATION PROCEDURE";
+         log "Target distance: " + parameters.knownDistanceCm + " cm";
+        log "Position your hand and hold steady...";
+        
+        Map<String,Object> args = new HashMap<>();
+        args.put("known_distance_cm", parameters.knownDistanceCm);
+        args.put("finger1", "thumb");
+        args.put("finger2", "index");
+        
+        String result = handMeasurementServer.callToolsWithArgsObject(
+            "calibrate", args
+        );
+        
+        String response = handMeasurementServer.extractTextFromResult(result);
+        log response;
+        
+        isCalibrated = true;
+        log " Calibration complete!";
+    }
+    
+ 
+    
+    listen GestureDetected from this {
+        log "Event Listener: Gesture detected - " + evt.gesture;
+    }
+    
+    listen MeasurementAnalyzed from this {
+        log "Event Listener: Measurement analyzed - trend: " + evt.trend;
+    }
+    
+    listen SystemStateChanged from this {
+        log "Event Listener: System state changed: " + evt.oldState + " -> " + evt.newState;
+    }
+    
+ 
+    
+    public void demoBasicWorkflow() {
+        log "===================================================";
+        log "DEMO 1: Basic Professional Workflow";
+        log "===================================================";
+        log "";
+        
+        this.createSession("demo-basic");
+        this.calibrate(5.0);
+        log "";
+        
+        this.measure("thumb", "index", "cm");
+        log "";
+        
+        this.measure("thumb", "middle", "cm");
+        log "";
+        
+        this.measure("thumb", "pinky", "cm");
+        log "";
+        
+        this.getSessionStats("demo-basic");
+    }
+    
+    public void demoEventDriven() {
+        log "===================================================";
+        log "DEMO 2: Event-Driven with GUI Feedback";
+        log "===================================================";
+        log "";
+        
+        this.createSession("demo-events");
+        this.calibrate(5.0);
+        
+        log "Taking measurements and polling for GUI events...";
+        log "Try making gestures or pressing keys in the GUI!";
+        log "";
+        
+        for (int i = 0; i < 20; i = i + 1) {
+            if (this.checkGUIRunning() == false) {
+                log "GUI closed - stopping demo";
+            }
+            
+            log ">>> Iteration " + (i + 1) + "/20";
+            
+             this.measureAndAnalyze("thumb", "index");
+            
+             this.pollAndHandleGUIEvents();
+            
+            log "";
+        }
+        
+        this.getSessionStats("demo-events");
+    }
+    
+    public void demoAdvancedAnalytics() {
+        log "===================================================";
+        log "DEMO 3: Advanced Analytics";
+        log "===================================================";
+        log "";
+        
+        this.createSession("demo-analytics");
+        this.calibrate(5.0);
+        
+        log "Taking measurements for statistical analysis...";
+        log "";
+        
+        // Take measurements of different finger pairs
+        this.measure("thumb", "index", "cm");
+        this.measure("thumb", "middle", "cm");
+        this.measure("thumb", "ring", "cm");
+        this.measure("thumb", "pinky", "cm");
+        this.measure("index", "middle", "cm");
+        this.measure("index", "pinky", "cm");
+        
+        log "";
+        log "Generating analytics...";
+        this.getSessionStats("demo-analytics");
+        log "";
+        this.getMeasurementTrends();
+    }
+    
+    public void demoPersistentGUI() {
+        log "===================================================";
+        log "DEMO 4: Persistent GUI with Event Loop";
+        log "===================================================";
+        log "";
+        
+        this.createSession("demo-persistent");
+        this.calibrate(5.0);
+        
+        log "GUI is running - taking measurements in loop...";
+        log "Watch the real-time graph update!";
+        log "Press ESC in GUI to exit loop";
+        log "";
+        
+        boolean running = true;
+        int measurementCount = 0;
+        int maxMeasurements = 3000;
+        
+        for (int i = 0; i < maxMeasurements; i = i + 1) {
+            if (this.checkGUIRunning() == false) {
+                log "GUI closed by user";
+                running = false;
+            }
+            
+            if (running == false) {
+                log "Loop stopped";
+            }
+            
+            log ">>> Measurement " + (measurementCount + 1) + "/" + maxMeasurements;
+            
+            // Alternate between finger pairs for variety
+            if (i % 2 == 0) {
+                this.measure("thumb", "index", "cm");
+            } else {
+                this.measure("thumb", "pinky", "cm");
+            }
+            
+            measurementCount = measurementCount + 1;
+            
+             if (i % 3 == 0) {
+                this.pollAndHandleGUIEvents();
+            }
+            
+            log "";
+        }
+        
+        log "===================================================";
+        log "Demo complete! Total measurements: " + measurementCount;
+        this.getSessionStats("demo-persistent");
+        this.getMeasurementTrends();
+    }
+    
+    public void demoComplete() {
+        log "====================================================";
+        log "   COMPLETE PROFESSIONAL SYSTEM DEMONSTRATION     ";
+        log "====================================================";
+        log "";
+        
+        this.startSystem();
+        this.startGUISession();
+        
+        log "===================================================";
+        log "Running all demos in sequence...";
+        log "===================================================";
+        log "";
+        
+         this.demoBasicWorkflow();
+        log "";
+        
+         this.demoEventDriven();
+        log "";
+        
+         this.demoAdvancedAnalytics();
+        log "";
+        
+         this.demoPersistentGUI();
+        
+        log "";
+        log "====================================================";
+        log "   DEMONSTRATION COMPLETE                         ";
+        log "====================================================";
+        log "";
+        
+        this.getSystemStatus();
+        
+        this.stopSystem();
+    }
+}

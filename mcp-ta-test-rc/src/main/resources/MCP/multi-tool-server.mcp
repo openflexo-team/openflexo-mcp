@@ -1,0 +1,27 @@
+{
+  "name": "multi-tool-server",
+  "command": "python",
+  "args": ["-m", "mcp_server", "--port", "8080"],
+  "tools": [
+    {
+      "name": "search",
+      "description": "Search for items in the database"
+    },
+    {
+      "name": "create_item",
+      "description": "Create a new item in the database"
+    },
+    {
+      "name": "delete_item",
+      "description": "Delete an item from the database"
+    },
+    {
+      "name": "update_item",
+      "description": "Update an existing item in the database"
+    },
+    {
+      "name": "get_status",
+      "description": "Get the current server status"
+    }
+  ]
+}

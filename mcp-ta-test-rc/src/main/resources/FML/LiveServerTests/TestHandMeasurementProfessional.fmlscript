@@ -1,0 +1,46 @@
+
+service ResourceCenterService add_temp_rc;
+
+
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/HandMeasurementProfessional.fml"];
+assert vm != null;
+
+handServer = load -r ["http://www.openflexo.org/test/mcp/MCP/hand-measurement-server-vs.mcp"];
+assert handServer != null;
+
+
+handSystem = new HandMeasurementProfessional(handServer.resource) 
+    with (name="professionalSystem");
+
+assert handSystem != null;
+
+
+handSystem.demoComplete();
+
+//================================================================
+// OR - Run Individual Demos (Uncomment to use)
+//================================================================
+
+// // Start system and GUI first
+//handSystem.startSystem();
+ //handSystem.startGUISession();
+// 
+// log "";
+ // log "Individual Demo: Basic Workflow";
+ //handSystem.demoBasicWorkflow();
+// 
+// log "";
+ // log "Individual Demo: Event-Driven";
+ // handSystem.demoEventDriven();
+// 
+// log "";
+ // log "Individual Demo: Advanced Analytics";
+ // handSystem.demoAdvancedAnalytics();
+// 
+// log "";
+ // log "Individual Demo: Persistent GUI";
+ // handSystem.demoPersistentGUI();
+// 
+// // Cleanup
+// handSystem.stopSystem();

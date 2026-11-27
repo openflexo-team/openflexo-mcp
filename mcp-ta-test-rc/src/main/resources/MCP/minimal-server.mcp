@@ -1,0 +1,6 @@
+﻿{
+  "name": "minimal-server",
+  "command": "echo",
+  "args": [],
+  "tools": []
+}

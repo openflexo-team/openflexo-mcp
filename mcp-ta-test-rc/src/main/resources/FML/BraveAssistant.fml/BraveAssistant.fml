@@ -1,0 +1,33 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import org.openflexo.ta.mcp.model.MCPTool;
+import java.lang.String;
+import java.util.List;
+
+@URI("http://www.openflexo.org/test/mcp/FML/BraveAssistant.fml")
+public model BraveAssistant {
+
+    public MCPServer mcpSlot with MCPModelSlot();
+
+    create(required Resource<MCPServer> resource) {
+        connect mcpSlot using parameters.resource;
+    }
+
+    public void testConnect() {
+        mcpSlot.start();
+        log "Connected: " + mcpSlot.started;
+    }
+
+    public void testListTools() {
+        List<MCPTool> tools = mcpSlot.client.listTools();
+        log "Tool tools: " + tools;
+        log "Tool count: " + tools.size();
+        log "First tool: " + tools.get(0).getName();
+    }
+
+  public void testSearch(String query) {
+      String result = mcpSlot.callToolWithArgs("brave_web_search", "query", parameters.query);
+      log "Search result: " + result;
+  }
+}

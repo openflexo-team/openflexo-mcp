@@ -1,0 +1,16 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/GemeniAssistant.fml"];
+assert vm != null;
+
+gemeniResource = load -r ["http://www.openflexo.org/test/mcp/MCP/gemeni-server.mcp"];
+assert gemeniResource != null;
+
+assistant = new GemeniAssistant(gemeniResource.resource) with (name="test");
+assert assistant != null;
+
+assistant.testConnect();
+assistant.testListTools();
+assistant.askToWriteCode("Write a Java hello world method");
+
+assert 2+2 == 4;

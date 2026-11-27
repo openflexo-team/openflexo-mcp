@@ -5,7 +5,7 @@ package org.openflexo.ta.mcp;
 import java.io.FileNotFoundException;
 import java.util.logging.Logger;
 
-import org.openflexo.foundation.FlexoException;
+import org.openflexo.foundation.OpenflexoRuntimeException;
 import org.openflexo.foundation.resource.FlexoResource;
 import org.openflexo.foundation.resource.FlexoResourceCenter;
 import org.openflexo.foundation.resource.ResourceLoadingCancelledException;
@@ -64,7 +64,7 @@ public abstract class AbstractTestMCP extends OpenflexoProjectAtRunTimeTestCase 
         } catch (ResourceLoadingCancelledException e) {
             logger.severe("Loading cancelled for resource: " + resource.getURI() + " - " + e.getMessage());
             e.printStackTrace();
-        } catch (FlexoException e) {
+        } catch (OpenflexoRuntimeException e) {
             logger.severe("Error loading resource: " + resource.getURI() + " - " + e.getMessage());
             e.printStackTrace();
         } catch (Exception e) {

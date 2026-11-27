@@ -1,0 +1,22 @@
+service ResourceCenterService add_temp_rc;
+
+visionResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-vision-server.mcp"];
+assert visionResource != null;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/InventoryVision.fml"];
+assert vm != null;
+
+assistant = new InventoryVision(visionResource.resource, fsResource.resource) with (name="inventory");
+assert assistant != null;
+
+assistant.startServers();
+assistant.checkInventory(
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py"
+);
+
+assert 2+2 == 4;

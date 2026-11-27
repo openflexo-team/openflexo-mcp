@@ -1,0 +1,30 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+import java.util.List;
+
+@URI("http://www.openflexo.org/test/mcp/FML/FilesystemAssistant.fml")
+public model FilesystemAssistant {
+
+    public MCPServer mcpSlot with MCPModelSlot();
+
+    create(required Resource<MCPServer> resource) {
+        connect mcpSlot using parameters.resource;
+    }
+
+    public void testConnect() {
+        mcpSlot.start();
+        log "Connected: " + mcpSlot.started;
+    }
+
+    public void testListTools() {
+        List tools = mcpSlot.client.listTools();
+        log "Tool count: " + tools.size();
+    }
+
+    public void testCallTool(String path) {
+        String result = mcpSlot.callToolWithArgs("list_directory", parameters.path);
+        log "Result: " + result;
+    }
+}

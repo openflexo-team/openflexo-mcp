@@ -1,0 +1,4 @@
+{
+  "name": "claude-http-server",
+  "url": "http://localhost:3001/mcp"
+}

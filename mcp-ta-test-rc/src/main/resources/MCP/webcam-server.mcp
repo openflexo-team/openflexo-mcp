@@ -1,0 +1,5 @@
+{
+  "name": "webcam-server",
+  "command": "node",
+  "args": ["path/to/webcam-server.js"],
+}

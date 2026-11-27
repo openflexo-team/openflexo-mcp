@@ -1,0 +1,16 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/ClaudeAssistant.fml"];
+assert vm != null;
+
+claudeResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-server.mcp"];
+assert claudeResource != null;
+
+assistant = new ClaudeAssistant(claudeResource.resource) with (name="test");
+assert assistant != null;
+
+assistant.testConnect();
+assistant.testListTools();
+assistant.askToWriteCode("Write a Java hello world method");
+
+assert 2+2 == 4;

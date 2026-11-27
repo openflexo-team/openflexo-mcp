@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.openflexo.org/satellite#"
+     xml:base="http://www.openflexo.org/satellite"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+
+    <!-- Define Satellite Class -->
+    <rdfs:Class rdf:about="#Satellite">
+        <rdfs:label>Satellite</rdfs:label>
+    </rdfs:Class>
+
+    <!-- Properties -->
+    <rdf:Property rdf:about="#hasName">
+        <rdfs:domain rdf:resource="#Satellite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="#hasPower">
+        <rdfs:domain rdf:resource="#Satellite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#int"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="#hasCommBand">
+        <rdfs:domain rdf:resource="#Satellite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:about="#hasStatus">
+        <rdfs:domain rdf:resource="#Satellite"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </rdf:Property>
+
+    <!-- Instances will be added here by sync -->
+
+</rdf:RDF>

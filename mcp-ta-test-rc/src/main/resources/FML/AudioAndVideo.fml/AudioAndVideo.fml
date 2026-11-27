@@ -1,0 +1,79 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+
+@URI("http://www.openflexo.org/test/mcp/FML/AudioAndVideo.fml")
+public model AudioAndVideo {
+
+        public MCPServer audioServer with MCPModelSlot();
+    public MCPServer visionServer with MCPModelSlot();
+    public MCPServer filesystemServer with MCPModelSlot();
+    public MCPServer claudeServer with MCPModelSlot();
+
+            create(required Resource<MCPServer> visionResource, required Resource<MCPServer> fsResource,required Resource<MCPServer> cdServer,required Resource<MCPServer> audioResource
+                ) {
+                connect visionServer using parameters.visionResource;
+                connect filesystemServer using parameters.fsResource;
+                connect claudeServer using parameters.cdServer;
+                connect audioServer using parameters.audioResource;
+            }
+
+        public void startServers() {
+               visionServer.start();
+               log "Vision server: " + visionServer.started;
+               filesystemServer.start();
+               log "Filesystem server: " + filesystemServer.started;
+                claudeServer.start();
+                log "Claude server: " + claudeServer.started;
+                audioServer.start();
+                log "Audio server: " + audioServer.started;
+           }
+
+        public void previewStream(){
+       visionServer.callToolWithArgs("preview_stream", "duration_seconds", "10");
+        log  result;
+        }
+
+         public String  getCameraFrame(){
+       String result = visionServer.callToolWithArgs("get_camera_frame", "quality", "50");
+        return result;
+        }
+
+        public void checkInventory(String reportPath) {
+
+
+                String resultImage = this.getCameraFrame();
+                String imgString = visionServer.extractTextFromResult(resultImage);
+
+                if(imgString == null){
+                    log "Failed to capture image frame.";
+                    return;
+                }
+                log "Image captured : " + resultImage;
+                log "text extracted from image result: " + imgString;
+
+
+                          String result = audioServer.callToolWithArgs("listen_for_speech", "duration_seconds", "10");
+                           String extractAudio = audioServer.extractTextFromResult(result);
+                            log  "Transcription: " + extractAudio;
+
+
+                String rawAnalysis = claudeServer.callToolWithTwoArgs(
+                    "analyze_base64_image",
+                    "base64_data", imgString,
+                    "prompt", extractAudio
+                );
+                String analysis = claudeServer.extractTextFromResult(rawAnalysis);
+                log "Analysis: " + analysis;
+
+
+
+                filesystemServer.callToolWithTwoArgs(
+                    "write_file",
+                    "path", parameters.reportPath,
+                    "content", analysis
+                );
+                log "Report written to: " + parameters.reportPath;
+            }
+}

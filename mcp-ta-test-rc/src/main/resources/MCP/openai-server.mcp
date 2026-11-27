@@ -1,0 +1,8 @@
+{
+  "name": "openai-server",
+  "command": "node",
+  "args": ["path/to/openai-server.js"],
+  "env": {
+    "OPENAI_API_KEY": "<api_key>"
+  }
+}

@@ -8,6 +8,11 @@ import org.openflexo.connie.DataBinding;
 import org.openflexo.foundation.fml.annotations.FML;
 import org.openflexo.foundation.fml.annotations.FMLAttribute;
 import org.openflexo.foundation.fml.editionaction.TechnologySpecificActionDefiningReceiver;
+import org.openflexo.foundation.fml.rt.error.FMLEvaluation;
+import org.openflexo.foundation.fml.rt.error.FMLExecutionException;
+import org.openflexo.foundation.fml.rt.error.FMLNullReferenceError;
+import org.openflexo.foundation.fml.rt.error.FMLTechnologyError;
+import org.openflexo.foundation.fml.rt.error.FMLInternalError;
 import org.openflexo.foundation.fml.rt.RunTimeEvaluationContext;
 import org.openflexo.pamela.annotations.Getter;
 import org.openflexo.pamela.annotations.ImplementationClass;
@@ -74,59 +79,47 @@ public interface ConnectMCPServer
         }
 
         @Override
-        public MCPServer execute(RunTimeEvaluationContext evaluationContext) {
-            try {
-                 String command = getCommand() != null ? getCommand().getBindingValue(evaluationContext) : null;
-                String argsStr = getArgs() != null ? getArgs().getBindingValue(evaluationContext) : null;
-
-                if (command == null || command.isEmpty()) {
-                    logger.warning("Command is null or empty - cannot connect");
-                    return null;
-                }
-
-                MCPModelFactory factory = new MCPModelFactory(null, null);
-                MCPServer server = factory.makeMCPServer();
-
-                server.setName(command);
-                server.setCommand(command);
-
-                 if (argsStr != null && !argsStr.isEmpty()) {
-                    String[] args = argsStr.split(",");
-                    for (String arg : args) {
-                        server.addToArgs(arg.trim());
-                    }
-                }
-
-                 if (logger.isLoggable(Level.INFO)) {
-                    logger.info("Connecting to MCP server: " + command + " " + argsStr);
-                }
-
-                String envVarsStr = getEnvVars() != null ? getEnvVars().getBindingValue(evaluationContext) : null;
-                if (envVarsStr != null && !envVarsStr.isEmpty()) {
-                    String[] pairs = envVarsStr.split(",");
-                    for (String pair : pairs) {
-                        String[] kv = pair.split("=", 2);
-                        if (kv.length == 2) {
-                            MCPEnvVar envVar = factory.makeMCPEnvVar(kv[0].trim(), kv[1].trim());
-                            server.addToEnvVars(envVar);
-                        }
-                    }
-                }
-                server.start();
-
-                if (logger.isLoggable(Level.INFO)) {
-                    logger.info("Connected successfully to MCP server: " + server.getName());
-                }
-
-                return server;
-
-            } catch (Exception e) {
-                if (logger.isLoggable(Level.SEVERE)) {
-                    logger.severe("Failed to connect to MCP server: " + e.getMessage());
-                }
-                e.printStackTrace();
-                return null;
+        public MCPServer execute(RunTimeEvaluationContext evaluationContext) throws FMLExecutionException {
+            String command = FMLEvaluation.evaluate(getCommand(), evaluationContext, this);
+            String argsStr = FMLEvaluation.evaluate(getArgs(), evaluationContext, this);
+            if (command == null || command.isEmpty()) {
+                throw new FMLNullReferenceError("Connecting to an MCP server requires its command");
             }
+
+            MCPModelFactory factory;
+            try {
+                factory = new MCPModelFactory(null, null);
+            } catch (Exception e) {
+                throw new FMLInternalError("Cannot build the MCP model factory", e);
+            }
+            MCPServer server = factory.makeMCPServer();
+            server.setName(command);
+            server.setCommand(command);
+            if (argsStr != null && !argsStr.isEmpty()) {
+                for (String arg : argsStr.split(",")) {
+                    server.addToArgs(arg.trim());
+                }
+            }
+
+            String envVarsStr = FMLEvaluation.evaluate(getEnvVars(), evaluationContext, this);
+            if (envVarsStr != null && !envVarsStr.isEmpty()) {
+                for (String pair : envVarsStr.split(",")) {
+                    String[] kv = pair.split("=", 2);
+                    if (kv.length == 2) {
+                        server.addToEnvVars(factory.makeMCPEnvVar(kv[0].trim(), kv[1].trim()));
+                    }
+                }
+            }
+
+            if (logger.isLoggable(Level.INFO)) {
+                logger.info("Connecting to MCP server: " + command + " " + argsStr);
+            }
+            try {
+                server.start();
+            } catch (Exception e) {
+                throw new FMLTechnologyError("Cannot connect to the MCP server " + command + ": " + e.getMessage(), e);
+            }
+            return server;
         }
     }
 }

@@ -1,96 +1,75 @@
-# Build and compilation
-**/target
-**/build
-**/bin
-**/.gradle/
-*.class
-*.war
-*.ear
-*.jar
-!gradle/wrapper/gradle-wrapper.jar
+# =====================================================================
+#  OpenFlexo - common .gitignore
+#
+#  This block is identical in every OpenFlexo repository: do not edit
+#  it locally. The reference copy is openflexo-buildplugin/common.gitignore;
+#  change it there, then copy it into every repository, keeping each
+#  repository's LOCAL section.
+#  Rules that concern one repository only go in the LOCAL section at
+#  the bottom of this file. Module-level .gitignore files are only for
+#  rules that are genuinely local to that module.
+#
+#  Deliberately NOT ignored here:
+#   - *.jar, *.zip, *.log, gradle.properties: legitimately tracked in
+#     several repositories (Gradle wrapper, EMF metamodels, JDBC
+#     drivers, packaging tools, test resources).
+# =====================================================================
 
-# IDE specific files
-*.ipr
-*.idea
-*.iws
-*.iml
-.idea/
-.vscode/
+# --- Gradle ----------------------------------------------------------
+.gradle/
+build/
+
+# --- Maven (legacy output; Maven is not the build) -------------------
+target/
+
+# --- Eclipse / Buildship (regenerated on import) ---------------------
 .classpath
 .project
 .settings/
-.metadata
+bin/
 
-# OS specific
-.DS_Store
-**/.DS_Store
-Thumbs.db
-
-# Editor temporary files
-*.swp
-*.swo
-*~
-*.bak
-*.tmp
-
-# Build output
-**/out/
-build/
-.gradle/
-
-# LaTeX build artifacts
-*.fls
-*.fdb_latexmk
-*.aux
-*.log
-
-# Java version files
-.java-version
-
-# Environment and configuration
-.env
-.env.*
-!.env.example
-
-# Test output and logs
-test_output.txt
-test_output2.txt
-*.log
-jreadline.log
-
-# Node.js specific (for mcp-test-environment)
-mcp-test-environment/node_modules/
-mcp-test-environment/package-lock.json
-mcp-test-environment/.env.local
-
-# JVM profiling and crash dumps
-*.hprof
-*.jfr
-hs_err_pid*.log
-
-# Heap dumps
-*.dump
-*.heapdump
-
-# IntelliJ runtime files
-**/*.iml
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/shelf
-.idea/vcs.xml
-.idea/runConfigurations.xml
-
-# JetBrains IDEs
+# --- IntelliJ IDEA ---------------------------------------------------
 .idea/
 *.iml
-*.iws
 *.ipr
+*.iws
+out/
 
-# Gradle specific
-.gradle/
-gradle.properties
+# --- JVM and tooling -------------------------------------------------
+*.class
+hs_err_pid*.log
+*.hprof
+.java-version
+infer-out/
+jreadline.log
 
-# Temporary files from development
+# --- Openflexo runtime -----------------------------------------------
+# Resource-manager metadata file written next to each resource
+.metadata
+# Backup copies written on save (Foo.fml~, Bar.xlsx~, pom.xml~, ...)
+*~
+
+# --- Editors and OS --------------------------------------------------
 *.swp
 .DS_Store
 Thumbs.db
+
+# --- LaTeX build artifacts -------------------------------------------
+*.aux
+*.bcf
+*.fdb_latexmk
+*.fls
+*.idx
+*.run.xml
+*.synctex.gz
+*.thm
+*.toc
+
+# =====================================================================
+#  LOCAL - rules specific to this repository (below this line only)
+# =====================================================================
+*.log
+*.jfr
+*.dump
+*.heapdump
+test_output*.txt

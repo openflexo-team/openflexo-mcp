@@ -1,0 +1,16 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/BraveAssistant.fml"];
+assert vm != null;
+
+braveResource = load -r ["http://www.openflexo.org/test/mcp/MCP/brave-server.mcp"];
+assert braveResource != null;
+
+assistant = new BraveAssistant(braveResource.resource) with (name="test");
+assert assistant != null;
+
+assistant.testConnect();
+assistant.testListTools();
+assistant.testSearch("OpenFlexo model driven engineering");
+
+assert 2+2 == 4;

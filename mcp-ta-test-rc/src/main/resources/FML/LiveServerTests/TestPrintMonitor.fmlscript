@@ -1,0 +1,24 @@
+service ResourceCenterService add_temp_rc;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+aiResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-server.mcp"];
+assert aiResource != null;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/PrintMonitor.fml"];
+assert vm != null;
+
+monitor = new PrintMonitor(fsResource.resource, aiResource.resource) with (name="monitor");
+assert monitor != null;
+
+monitor.startServers();
+
+monitor.monitor(
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py",
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py"
+);
+
+monitor.shutdown();
+
+assert 2+2 == 4;

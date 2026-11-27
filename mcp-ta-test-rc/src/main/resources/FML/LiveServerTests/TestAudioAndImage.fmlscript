@@ -1,0 +1,29 @@
+service ResourceCenterService add_temp_rc;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+visionResource = load -r ["http://www.openflexo.org/test/mcp/MCP/python-vision-server.mcp"];
+assert visionResource != null;
+
+claudeResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-vision-string.mcp"];
+assert claudeResource != null;
+
+audioResource = load -r ["http://www.openflexo.org/test/mcp/MCP/audio-server.mcp"];
+assert audioResource != null;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/AudioAndVideo.fml"];
+assert vm != null;
+
+assistant = new AudioAndVideo(visionResource.resource,fsResource.resource,claudeResource.resource,audioResource.resource) with (name="test");
+assert assistant != null;
+
+//assistant.startServer();
+//assistant.listTools();
+////assistant.previewStream();
+//assistant.getCameraFrame();
+assistant.startServers();
+assistant.checkInventory(
+        "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py"
+);
+assert 2+2 == 4;

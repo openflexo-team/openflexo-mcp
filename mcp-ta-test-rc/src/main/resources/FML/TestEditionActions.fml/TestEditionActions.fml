@@ -1,0 +1,25 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+
+@URI("http://www.openflexo.org/test/mcp/FML/TestEditionActions.fml")
+public model TestEditionActions {
+
+    public MCPServer mcpSlot with MCPModelSlot();
+
+    create() {
+    }
+
+    public void testConnect() {
+        MCPServer server = MCP :: ConnectMCPServer(command="npx", args="-y, @modelcontextprotocol/server-filesystem, C:/Users/.../openflexo-mcp/mcp-test-environment/test-files");
+        log "Server: " + server;
+        log "Server client : " + server.client;
+        log "Server tools  : " + server.client.listTools();
+         MCPTool toola = MCP :: SelectMCPTool(toolName = "list_directory") in server ;
+         log "Selected tool: " + toola;
+         String result = MCP :: CallMCPTool(tool = toola, arguments = "{ \"path\": \"C:/Users/.../openflexo-mcp/mcp-test-environment/test-files\" }") in server;
+            log "Result: " + result;
+    }
+
+
+}

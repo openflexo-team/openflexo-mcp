@@ -17,7 +17,9 @@ import org.openflexo.rm.Resource;
 import org.openflexo.rm.ResourceLocator;
 import org.openflexo.rm.Resources;
 
- import org.openflexo.ta.mcp.MCPTechnologyAdapter;
+import org.openflexo.ta.csv.CSVTechnologyAdapter;
+import org.openflexo.ta.mcp.MCPTechnologyAdapter;
+import org.openflexo.technologyadapter.owl.OWLTechnologyAdapter;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -73,7 +75,7 @@ public class AutomatedTests extends FMLScriptParserTestCase {
 			throws ParseException, ModelDefinitionException, IOException {
 
 		
-		instanciateTestServiceManager(MCPTechnologyAdapter.class);
+		instanciateTestServiceManager(MCPTechnologyAdapter.class, CSVTechnologyAdapter.class, OWLTechnologyAdapter.class);
 
 		
 		editor = new DefaultFlexoEditor(null, serviceManager);
@@ -107,13 +109,15 @@ public class AutomatedTests extends FMLScriptParserTestCase {
 		}
 
 		
-		Resource scriptResource = ResourceLocator.locateResource(
-				"FML/AutomatedTests/" + scriptName
-		);
+		// The scenarios that need live servers are in FML/LiveServerTests, the offline ones in FML/AutomatedTests
+		Resource scriptResource = ResourceLocator.locateResource("FML/LiveServerTests/" + scriptName);
+		if (scriptResource == null) {
+			scriptResource = ResourceLocator.locateResource("FML/AutomatedTests/" + scriptName);
+		}
 
 		if (scriptResource == null) {
 			throw new IllegalArgumentException(
-					"Script not found: FML/AutomatedTests/" + scriptName + "\n" +
+					"Script not found in FML/LiveServerTests/ nor FML/AutomatedTests/: " + scriptName + "\n" +
 							"Available scripts:\n" + listAvailableScripts()
 			);
 		}

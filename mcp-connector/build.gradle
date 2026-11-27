@@ -1,24 +1,50 @@
-
 dependencies {
-     implementation 'com.google.code.gson:gson:2.10.1'
+    // JSON processing for MCP messages
+    implementation gson()
+    // HTTP client of the SSE transport (kept as a fallback of the streamable HTTP API, and for testing)
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.2.1'
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    // Async utilities
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
 
-     implementation 'org.apache.httpcomponents.client5:httpclient5:5.2.1'
-
-     implementation 'org.slf4j:slf4j-api:2.0.9'
-
-     implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
-
-     testImplementation 'junit:junit:4.13.2'
+    testImplementation testUtils()
     testImplementation 'org.mockito:mockito-core:5.7.0'
     testImplementation 'org.slf4j:slf4j-simple:2.0.9'
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
+// Manual checks against live MCP servers (not part of the test suite)
+task runManualTest(type: JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.openflexo.mcp.ManualTest'
 
- tasks.withType(JavaCompile) {
-    options.compilerArgs << '-Xlint:unchecked'
-    options.encoding = 'UTF-8'
+    if (project.hasProperty('testDir')) {
+        args project.property('testDir')
+    } else {
+
+        args ''
+    }
+}
+// Task to run comprehensive functional tests
+task runFunctionalTest(type: JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.openflexo.mcp.FunctionalTest'
+
+    if (project.hasProperty('testDir')) {
+        args project.property('testDir')
+    } else {
+        args ''
+    }
+}
+task runAITest(type: JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.openflexo.mcp.AIModelTest'
+
+    // Support both command line property and environment variable
+    def apiKey = project.hasProperty('apiKey') ? project.property('apiKey') : System.getenv('BRAVE_API_KEY')
+
+    if (apiKey) {
+        args apiKey
+    } else {
+        args ''
+    }
 }

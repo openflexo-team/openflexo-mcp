@@ -74,7 +74,8 @@ public class MCPTechnologyAdapter extends TechnologyAdapter<MCPTechnologyAdapter
 
         if (returned == null) {
             returned = MCPServerResourceRepository.instanciateNewRepository(this, resourceCenter);
-            resourceCenter.registerRepository(returned, MCPServerResourceRepository.class, this);
+            // Another thread may have registered one meanwhile: use the registered one (CORE-D-25)
+            returned = resourceCenter.registerRepository(returned, MCPServerResourceRepository.class, this);
 
             if (logger.isLoggable(Level.INFO)) {
                 logger.info("Created new MCP resource repository for: " + resourceCenter.getDefaultBaseURI());

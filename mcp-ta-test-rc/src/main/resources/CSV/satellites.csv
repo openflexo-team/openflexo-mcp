@@ -1,0 +1,4 @@
+satellite_id,name,power_w,comm_band,payload_type,mass_kg,status
+SAT001,EarthObserver-1,200,X-band,Optical,150,active
+SAT002,CommSat-Alpha,400,Ka-band,Radar,180,testing
+SAT003,WeatherSat-5,300,S-band,Multispectral,120,active

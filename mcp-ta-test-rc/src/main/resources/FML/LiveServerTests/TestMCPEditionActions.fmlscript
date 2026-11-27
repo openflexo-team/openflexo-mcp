@@ -1,0 +1,12 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/TestEditionActions.fml"];
+assert vm != null;
+
+instance = new TestEditionActions() with (name="test");
+assert instance != null;
+
+instance.testConnect();
+
+
+assert 2+2 == 4;

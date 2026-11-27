@@ -1,0 +1,5 @@
+{
+  "name": "hand-measurement-server-vs",
+  "command": "python",
+   "args": ["path to your hand measurement server script, e.g., C:/Users/.../mcp-python-test-env/hand_measurement_server.py"]
+}

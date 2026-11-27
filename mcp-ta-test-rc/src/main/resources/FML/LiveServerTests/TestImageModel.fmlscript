@@ -1,0 +1,28 @@
+service ResourceCenterService add_temp_rc;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+visionResource = load -r ["http://www.openflexo.org/test/mcp/MCP/python-vision-server.mcp"];
+assert visionResource != null;
+
+claudeResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-vision-string.mcp"];
+assert claudeResource != null;
+
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/AudioAndVideo.fml"];
+assert vm != null;
+
+assistant = new ImageModel(visionResource.resource,fsResource.resource,claudeResource.resource) with (name="test");
+assert assistant != null;
+
+//assistant.startServer();
+//assistant.listTools();
+assistant.startServers();
+assistant.previewStream();
+//assistant.getCameraFrame();
+//assistant.checkInventory(
+//        "C:/Users/.../openflexo-mcp/mcp-test-environment/test-files/stock.csv",
+//        "C:/Users/.../openflexo-mcp/mcp-test-environment/test-files/inventory-report.md"
+//);
+assert 2+2 == 4;

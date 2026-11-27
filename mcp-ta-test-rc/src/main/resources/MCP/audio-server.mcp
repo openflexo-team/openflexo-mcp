@@ -1,0 +1,5 @@
+{
+  "name": "audio-server",
+  "command": "python",
+   "args": ["path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py"]
+}

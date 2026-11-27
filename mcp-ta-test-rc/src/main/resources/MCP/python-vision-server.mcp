@@ -1,0 +1,5 @@
+{
+  "name": "python-vision-server",
+  "command": "python",
+   "args": ["path/to/python-vision-server.py"],
+}

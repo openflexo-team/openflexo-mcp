@@ -1,0 +1,23 @@
+service ResourceCenterService add_temp_rc;
+
+
+audioResource = load -r ["http://www.openflexo.org/test/mcp/MCP/audio-server.mcp"];
+assert audioResource != null;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/AudioTranscribtion.fml"];
+assert vm != null;
+
+assistant = new AudioTranscribtion(audioResource.resource,fsResource.resource) with (name="test");
+assert assistant != null;
+
+assistant.startServer();
+assistant.testListTools();
+assistant.previewStream(
+        "C:/Users/.../openflexo-mcp/mcp-test-environment/test-files/transcription.txt"
+);
+
+
+assert 2+2 == 4;

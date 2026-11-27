@@ -1,0 +1,8 @@
+{
+  "name": "claude-server",
+  "command": "node",
+  "args": ["path/to/claude-server.js"],
+  "env": {
+    "ANTHROPIC_API_KEY": "<api_key>"
+  }
+}

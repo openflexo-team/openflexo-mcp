@@ -1,0 +1,8 @@
+{
+  "name": "claude-vision-string",
+  "command": "node",
+  "args": ["path/to/claude-vision-string.js"],
+  "env": {
+    "ANTHROPIC_API_KEY": "<api_key>"
+  }
+}

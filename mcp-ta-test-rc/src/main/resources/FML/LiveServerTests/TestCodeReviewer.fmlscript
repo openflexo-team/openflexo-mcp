@@ -1,0 +1,18 @@
+service ResourceCenterService add_temp_rc;
+
+vm = load -r ["http://www.openflexo.org/test/mcp/FML/CodeReviewer.fml"];
+assert vm != null;
+
+fsResource = load -r ["http://www.openflexo.org/test/mcp/MCP/filesystem-server.mcp"];
+assert fsResource != null;
+
+claudeResource = load -r ["http://www.openflexo.org/test/mcp/MCP/claude-server.mcp"];
+assert claudeResource != null;
+
+reviewer = new CodeReviewer(fsResource.resource, claudeResource.resource) with (name="reviewer");
+assert reviewer != null;
+
+reviewer.startServers();
+reviewer.reviewFile("path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py", "path to your audio server script, e.g., C:/Users/.../mcp-python-test-env/audio_server.py");
+
+assert 2+2 == 4;

@@ -1,0 +1,29 @@
+use org.openflexo.ta.mcp.MCPModelSlot as MCP;
+
+import org.openflexo.ta.mcp.model.MCPServer;
+import java.lang.String;
+
+@URI("http://www.openflexo.org/test/mcp/FML/GemeniAssistant.fml")
+public model GemeniAssistant {
+
+    public MCPServer mcpSlot with MCPModelSlot();
+
+    create(required Resource<MCPServer> resource) {
+        connect mcpSlot using parameters.resource;
+    }
+
+    public void testConnect() {
+        mcpSlot.start();
+        log "Connected: " + mcpSlot.started;
+    }
+
+    public void testListTools() {
+        List tools = mcpSlot.getToolNames();
+        log "Tools: " + tools;
+    }
+
+    public void askToWriteCode(String prompt) {
+        String result = mcpSlot.callToolWithArgs("ask_gemini", "prompt", parameters.prompt);
+        log "Claude says: " + result;
+    }
+}
