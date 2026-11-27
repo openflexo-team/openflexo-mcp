@@ -11,6 +11,8 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 ### MCP-D-1 — Three live scenarios load VirtualModels that were never committed  ·  `TODO`
 
+**GitHub:** [openflexo-team/openflexo-mcp#1](https://github.com/openflexo-team/openflexo-mcp/issues/1)
+
 **Symptom.** The scripts of `mcp-ta-test-rc/src/main/resources/FML/LiveServerTests/` `TestPureMCP.fmlscript`,
 `TestPureMCPS2.fmlscript` and `TestSatelliteSync.fmlscript` load `http://www.openflexo.org/test/mcp/FML/SatelliteConsistencyCheckerPureMCP.fml`,
 `.../SecondSenario.fml` and `.../SatelliteSynchronizer.fml`. None of these VirtualModels is in the test resource center, neither in the

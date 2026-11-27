@@ -13,6 +13,8 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 ### MCP-F-1 — Bring the adapter up to the technology-adapter standards  ·  `TODO`
 
+**GitHub:** [openflexo-team/openflexo-mcp#2](https://github.com/openflexo-team/openflexo-mcp/issues/2)
+
 **Problem.** The adapter joined the 3.0 workspace as a proof of concept (2026-11-27). The port to 3.0 already gave its edition actions typed
 FML errors and separated the tests that need live MCP servers; the gaps left against the standards of `TA-CATALOG.md` of
 openflexo-technology-adapters (formerly TA-F-3 there, and T-MCP-1 to T-MCP-5 before) are:
@@ -28,6 +30,8 @@ openflexo-technology-adapters (formerly TA-F-3 there, and T-MCP-1 to T-MCP-5 bef
 **Done when.** `audit.py mcp` reports no gap for an Active adapter, and the status can move from POC to Active.
 
 ### MCP-F-2 — Move the scenarios that federate CSV and OWL data to the integration tests  ·  `TODO`
+
+**GitHub:** [openflexo-team/openflexo-mcp#3](https://github.com/openflexo-team/openflexo-mcp/issues/3)
 
 **Problem.** The satellite scenarios run by `AutomatedTests` and `TestScript` combine MCP servers with the CSV and OWL adapters, so
 `mcp-ta-test` depends on `csv-ta` and `owl-ta`, while an adapter never depends on another one. These federations belong to
